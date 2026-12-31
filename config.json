@@ -1,0 +1,7 @@
+{
+  "modele": "claude-opus-5-5",
+  "effort": "medium",
+  "budget_api_jour_usd": 4.0,
+  "sim_part_sp500_pct": 50,
+  "sim_filtre_marche": true
+}

@@ -1,0 +1,70 @@
+name: Agent trading
+
+on:
+  schedule:
+    # Toutes les 20 minutes, du lundi au vendredi, de 14 h à 22 h 40 (heure de Bruxelles en hiver).
+    # Le programme vérifie lui-même si Wall Street est ouverte (jours fériés et changements d'heure compris).
+    - cron: "*/20 13-21 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Que faire ?"
+        type: choice
+        default: auto
+        options: [auto, cycle, rapport, tout_vendre, reprendre]
+
+concurrency:
+  group: agent-trading
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  agents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Europe/Brussels
+      TA_DATA: etat
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }}
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installer
+        run: pip install -q -r requirements.txt
+
+      - name: Récupérer l'état du portefeuille
+        run: |
+          mkdir -p etat
+          if git ls-remote --exit-code --heads origin donnees >/dev/null; then
+            git fetch -q --depth 1 origin donnees
+            git archive origin/donnees | tar -x -C etat
+          else
+            python tools/restaurer_historique.py
+          fi
+
+      - name: Faire tourner les agents
+        run: python run_cloud.py "${{ inputs.action || 'auto' }}"
+
+      - name: Sauvegarder l'état et le tableau de bord
+        if: always()
+        run: |
+          cd etat
+          [ -f trading.db ] || exit 0
+          mkdir -p sauvegardes
+          cp trading.db "sauvegardes/trading-$(date +%G-sem%V).db"
+          ls -1t sauvegardes/*.db | tail -n +5 | xargs -r rm -f
+          git init -q -b donnees
+          git config user.name "agent-trading"
+          git config user.email "agent-trading@users.noreply.github.com"
+          git add -A
+          git commit -qm "État du $(date '+%d/%m/%Y %H:%M')"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" donnees

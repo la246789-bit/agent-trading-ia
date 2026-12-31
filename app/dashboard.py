@@ -108,7 +108,7 @@ def build(engine, out_dir):
                 continue
             opened = datetime.fromisoformat(p["opened_at"])
             left = int(cfg["sim_duree_max_jours_bourse"]) - market.trading_days_between(opened, datetime.now())
-            L.append(f"| **{p['ticker']}** | {p['entry_usd']:.2f} $ | {p['prix_usd']:.2f} $ | {p['pnl_eur']:+.2f} € ({p['pnl_pct']:+.1f} %) "
+            L.append(f"| **[{p['ticker']}](https://www.tradingview.com/chart/?symbol={p['ticker']})** | {p['entry_usd']:.2f} $ | {p['prix_usd']:.2f} $ | {p['pnl_eur']:+.2f} € ({p['pnl_pct']:+.1f} %) "
                      f"| {p['stop_usd']:.2f} $ | dans {max(left, 0)} séances | {(p['thesis'] or '')[:140].replace('|', '/')} |")
     else:
         L.append("_Aucune position : tout est en liquidités._")

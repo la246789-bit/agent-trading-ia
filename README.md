@@ -4,7 +4,7 @@ Les agents (Veille, Analyste, Risque, Exécution, Rapporteur) tournent **seuls s
 environ toutes les 20 minutes. Argent **fictif**, prix réels. Aucun ordre réel n'est jamais passé.
 
 ## 📱 Suivre
-- **Tableau de bord** : [ouvrir](../../blob/donnees/README.md) (portefeuille, courbe, ordres, actualités traduites, rapports).
+- **Tableau de bord** : https://la246789-bit.github.io/agent-trading-ia/ (protégé par mot de passe ; toutes les données sont chiffrées).
 - **Notifications** : application gratuite **ntfy** sur le téléphone ou l'iPad, abonnée au sujet privé indiqué par Claude.
 
 ## ▶️ Commander

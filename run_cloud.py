@@ -4,7 +4,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from app import config, dashboard, db, notify
+from app import config, dashboard, db, notify, webdata
 from app.engine import Engine
 
 
@@ -20,6 +20,7 @@ def main():
         if not eng.last_pf:
             eng.portfolio()
         dashboard.build(eng, config.DATA)
+        webdata.write(eng, Path(os.environ.get("TA_PAGE", "page_out")))
     except Exception as e:
         print(f"Tableau de bord non mis à jour : {e}\n{traceback.format_exc()}")
     for title, msg, prio in eng.events:

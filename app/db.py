@@ -1,5 +1,6 @@
 """Stockage SQLite : trades, ordres, décisions, actualités, courbe de capital, journal des agents."""
 import json
+import os
 import sqlite3
 import threading
 from datetime import datetime
@@ -79,7 +80,8 @@ def query(sql, params=()):
 
 def log(agent: str, msg: str, level: str = "info"):
     execute("INSERT INTO log (ts, agent, level, msg) VALUES (?,?,?,?)", (now(), agent, level, msg))
-    print(f"[{now()}] [{agent}] {msg}", flush=True)
+    if not os.environ.get("TA_QUIET"):  # dépôt public : rien du portefeuille dans les journaux de GitHub
+        print(f"[{now()}] [{agent}] {msg}", flush=True)
 
 
 def kv_get(k, default=None):

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trading IA">
+<meta name="theme-color" content="#0b1120">
+<title>Agent Trading IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1120;--panel:#111a2e;--panel2:#16213a;--line:#22304d;--ink:#e6ecf5;--mut:#8a9bb8;--acc:#34d399;--neg:#f87171;--warn:#fbbf24;--blue:#60a5fa;--r:18px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-x:clip}
+a{color:var(--blue);text-decoration:none}
+.mono,.num{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.pos{color:var(--acc)}.neg{color:var(--neg)}.mut{color:var(--mut)}
+header{position:sticky;top:0;z-index:5;background:rgba(11,17,32,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{max-width:1240px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:17px;display:flex;align-items:center;gap:10px}
+.logo i{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#34d399,#3b82f6);display:inline-block}
+.pill{padding:5px 12px;border-radius:999px;font-size:13px;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+.pill.on{color:var(--acc);border-color:#1f5f4a;background:#0f2a24}.pill.off{color:var(--mut)}.pill.stop{color:var(--neg);border-color:#6b2a2a;background:#2a1414}
+.sp{flex:1}
+nav{max-width:1240px;margin:0 auto;padding:0 10px 8px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;font:500 14px Inter,sans-serif;color:var(--mut);background:none;border:0;padding:9px 14px;border-radius:12px;cursor:pointer;min-height:40px}
+nav button.act{color:var(--ink);background:var(--panel2)}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.card h3{margin:0 0 10px;font-size:14px;font-weight:600;color:var(--mut)}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.kpi .s{font-size:13px;color:var(--mut);margin-top:2px}
+.hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;margin-top:14px}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.chart{position:relative;height:300px}
+.agents{display:grid;gap:8px}
+.agent{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--panel2)}
+.dot{width:9px;height:9px;border-radius:50%;margin-top:7px;flex:none;background:var(--mut)}
+.dot.busy{background:var(--acc);box-shadow:0 0 0 4px rgba(52,211,153,.15)}
+.agent b{font-weight:600}.agent small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:500;color:var(--mut);font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+.tick{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.tick span{font-weight:400;color:var(--mut);font-size:12px}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+.tag.buy{color:var(--acc)}.tag.sell{color:var(--neg)}.tag.ok{color:var(--acc)}.tag.no{color:var(--warn)}
+.btn{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:8px}
+.btn.pri{background:#10b981;border-color:#10b981;color:#04211a}
+.news{display:grid;gap:10px}
+.n{padding:12px 14px;border-radius:14px;background:var(--panel2);border:1px solid transparent}
+.n.fort{border-color:#7c5b14}.n .t{font-weight:600;line-height:1.35}.n .m{font-size:12.5px;color:var(--mut);margin-top:4px}.n .c{font-size:13.5px;margin-top:6px;color:#c7d2e4}
+.dec{padding:14px;border-radius:14px;background:var(--panel2);margin-bottom:10px}
+.dec .h{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mut)}
+.dec p{margin:8px 0}
+.dlist{display:grid;gap:6px;margin-top:8px}
+.dlist div{font-size:13.5px;padding:8px 10px;border-radius:10px;background:var(--panel)}
+.report{line-height:1.65}.report h1,.report h2{font-size:18px;margin:18px 0 6px}.report h1:first-child{margin-top:0}.report table{margin:8px 0}
+.rsel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.log{font-size:13px;display:grid;gap:4px}
+.log div{padding:7px 10px;border-radius:10px;background:var(--panel2)}
+.log .warn{border-left:3px solid var(--warn)}.log .error{border-left:3px solid var(--neg)}
+.tv{height:420px;border-radius:14px;overflow:hidden;margin-top:12px;background:#0f1626}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.set{padding:12px 14px;border-radius:14px;background:var(--panel2)}.set small{display:block;color:var(--mut);font-size:12.5px}.set b{font-size:16px}
+.hide{display:none!important}
+#lock{min-height:100vh;display:grid;place-items:center;padding:24px}
+#lock form{width:min(380px,100%);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px;text-align:center}
+#lock h1{font-size:22px;margin:14px 0 6px}#lock p{color:var(--mut);margin:0 0 18px;font-size:14px}
+input[type=password]{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px}
+input:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+label.rem{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0 16px;color:var(--mut);font-size:14px}
+.err{color:var(--neg);font-size:14px;min-height:20px;margin-top:10px}
+.foot{color:var(--mut);font-size:12.5px;margin-top:18px;text-align:center}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.kpi .v{font-size:23px}.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0 3px 8.5em;position:relative}.stack td::before{content:attr(data-l);position:absolute;left:0;width:8em;color:var(--mut);font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section id="lock">
+  <form id="lf">
+    <div class="logo" style="justify-content:center"><i></i></div>
+    <h1>Agent Trading IA</h1>
+    <p>Tableau de bord privé. Entre ton mot de passe pour déchiffrer les données.</p>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe">
+    <label class="rem"><input id="rem" type="checkbox" checked> Se souvenir sur cet appareil</label>
+    <button class="btn pri" style="width:100%;justify-content:center" type="submit">Ouvrir</button>
+    <div class="err" id="lerr"></div>
+  </form>
+</section>
+
+<div id="app" class="hide">
+<header>
+  <div class="bar">
+    <div class="logo"><i></i>Agent Trading IA</div>
+    <span class="pill" id="sess">…</span>
+    <span class="pill" id="trend">…</span>
+    <span class="sp"></span>
+    <span class="mut" style="font-size:13px" id="maj"></span>
+  </div>
+  <nav id="tabs">
+    <button data-t="ov" class="act">Vue d'ensemble</button>
+    <button data-t="pos">Positions</button>
+    <button data-t="ia">Analyses IA</button>
+    <button data-t="news">Actualités</button>
+    <button data-t="rep">Rapports</button>
+    <button data-t="hist">Historique</button>
+    <button data-t="log">Journal</button>
+    <button data-t="set">Réglages</button>
+  </nav>
+</header>
+<main>
+  <section data-v="ov">
+    <div class="grid kpis" id="kpis"></div>
+    <div class="hero">
+      <div class="card"><h3>Ton portefeuille et le S&amp;P 500 au même départ</h3><div class="chart"><canvas id="eq"></canvas></div></div>
+      <div class="card"><h3>Les agents</h3><div class="agents" id="agents"></div></div>
+    </div>
+    <div class="two">
+      <div class="card"><h3>Positions ouvertes</h3><div id="posmini"></div></div>
+      <div class="card"><h3>Dernière analyse de l'IA</h3><div id="lastdec"></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Actualités qui comptent</h3><div class="news" id="newsmini"></div></div>
+  </section>
+
+  <section data-v="pos" class="hide">
+    <div class="card"><h3>Positions ouvertes</h3><div class="scroll"><table class="stack" id="postab"></table></div></div>
+    <div class="card" style="margin-top:14px"><h3 id="tvt">Graphique</h3><div class="rsel" id="tvsel"></div><div class="tv" id="tv"></div></div>
+  </section>
+
+  <section data-v="ia" class="hide"><div class="card"><h3>Analyses de l'IA (les plus récentes en premier)</h3><div id="declist"></div></div>
+    <div class="card" style="margin-top:14px"><h3>Carnet de notes de l'IA</h3><div class="log" id="carnet"></div></div></section>
+
+  <section data-v="news" class="hide"><div class="card"><h3>Toutes les actualités lues par la Veille (traduites)</h3><div class="news" id="newsall"></div></div></section>
+
+  <section data-v="rep" class="hide"><div class="card"><h3>Comptes rendus quotidiens</h3><div class="rsel" id="rsel"></div><div class="report" id="report"></div></div></section>
+
+  <section data-v="hist" class="hide">
+    <div class="grid kpis" id="stats"></div>
+    <div class="card" style="margin-top:14px"><h3>Ordres passés</h3><div class="scroll"><table class="stack" id="ordtab"></table></div></div>
+    <div class="card" style="margin-top:14px"><h3>Trades clôturés</h3><div class="scroll"><table class="stack" id="trtab"></table></div></div>
+  </section>
+
+  <section data-v="log" class="hide"><div class="card"><h3>Journal des agents</h3><div class="log" id="logs"></div></div></section>
+
+  <section data-v="set" class="hide">
+    <div class="card"><h3>Commandes</h3>
+      <p class="mut" style="margin-top:0">Les agents tournent seuls toutes les 20 minutes pendant la séance. Pour agir tout de suite, ouvre GitHub, touche <b>Run workflow</b> et choisis : <b>cycle</b> (analyse maintenant), <b>rapport</b>, <b>tout_vendre</b> ou <b>reprendre</b> (après un arrêt de sécurité).</p>
+      <a class="btn pri" href="https://github.com/la246789-bit/agent-trading-ia/actions/workflows/agents.yml" target="_blank" rel="noopener">Ouvrir les commandes sur GitHub</a>
+      <a class="btn" href="https://github.com/la246789-bit/agent-trading-ia/edit/main/config.json" target="_blank" rel="noopener">Modifier les réglages</a>
+      <button class="btn" id="logout">Verrouiller la page</button>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Réglages actuels</h3><div class="sets" id="sets"></div></div>
+  </section>
+  <div class="foot">Simulation : argent fictif, prix réels. Aucun ordre réel n'est passé. Un test passé ne garantit aucun gain.</div>
+</main>
+</div>
+
+<script src="chart.umd.js"></script>
+<script src="marked.min.js"></script>
+<script src="purify.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = v => v == null ? '–' : Number(v).toLocaleString('fr-BE', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €';
+const usd = v => v == null ? '–' : Number(v).toLocaleString('fr-BE', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' $';
+const sgn = (v, unit=' €') => v == null ? '–' : (v > 0 ? '+' : '') + Number(v).toLocaleString('fr-BE', {minimumFractionDigits:2, maximumFractionDigits:2}) + unit;
+const pct = v => v == null ? '–' : (v > 0 ? '+' : '') + Number(v).toLocaleString('fr-BE', {minimumFractionDigits:1, maximumFractionDigits:1}) + ' %';
+const cls = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
+const dt = s => { if (!s) return ''; const d = new Date(s); return d.toLocaleDateString('fr-BE', {day:'2-digit', month:'2-digit'}) + ' ' + d.toLocaleTimeString('fr-BE', {hour:'2-digit', minute:'2-digit'}); };
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const KEY = 'tti-pw';
+let D = null, chart = null, tvTicker = null;
+
+async function decrypt(enc, pw) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(enc.salt), iterations:enc.iter, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  const out = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(enc.iv)}, key, b64(enc.data));
+  return JSON.parse(new TextDecoder().decode(out));
+}
+async function load(pw) {
+  const r = await fetch('donnees.json?t=' + Date.now(), {cache:'no-store'});
+  if (!r.ok) throw new Error('Données pas encore publiées : réessaie dans quelques minutes.');
+  return decrypt(await r.json(), pw);
+}
+
+function tabs() {
+  $('#tabs').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('act', x === b));
+    document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hide', s.dataset.v !== b.dataset.t));
+    if (b.dataset.t === 'pos') showTV(tvTicker || (D.positions[0] || {}).ticker || 'SPY');
+    try { localStorage.setItem('tti-tab', b.dataset.t); } catch (e) {}
+    scrollTo({top:0});
+  });
+}
+
+function render() {
+  const c = D.compte, start = c.depart, pl = c.valeur - start;
+  $('#maj').textContent = 'Mis à jour ' + dt(D.maj);
+  const s = $('#sess');
+  if (D.arret) { s.className = 'pill stop'; s.textContent = 'Arrêt de sécurité'; }
+  else if (D.seance) { s.className = 'pill on'; s.textContent = 'Bourse ouverte · jusqu\'à ' + D.seance.fin_locale; }
+  else { s.className = 'pill off'; s.textContent = 'Bourse fermée'; }
+  const t = $('#trend'); t.className = 'pill ' + (D.filtre_marche_ok ? 'on' : 'off');
+  t.textContent = D.filtre_marche_ok ? 'Achats autorisés' : 'Achats en pause (marché baissier)';
+  t.title = 'Filtre de marché : l\'IA n\'achète que si le S&P 500 est au-dessus de sa moyenne des 200 jours.';
+
+  const k = [
+    ['Valeur totale', eur(c.valeur), `<span class="${cls(pl)}">${sgn(pl)} (${pct(pl / start * 100)})</span> depuis le départ`],
+    ['S&P 500, même période', `<span class="${cls(c.sp500_pct)}">${pct(c.sp500_pct)}</span>`, 'en euros, depuis le 1er décembre'],
+    ['Liquidités', eur(c.liquidites), 'disponibles pour acheter'],
+    ['Coût de l\'IA aujourd\'hui', usd(c.cout_ia_jour), 'plafond ' + usd(c.budget_ia_jour) + ' par jour'],
+  ];
+  $('#kpis').innerHTML = k.map(([a, v, s]) => `<div class="card kpi"><h3>${a}</h3><div class="v num">${v}</div><div class="s">${s}</div></div>`).join('');
+
+  const names = {Veille:'lit les actualités', Analyste:'réfléchit avec Claude', Risque:'protège le capital', 'Exécution':'passe les ordres', Rapporteur:'écrit le compte rendu'};
+  $('#agents').innerHTML = Object.keys(names).map(n => { const a = D.agents[n] || {}; const busy = a.etat && a.etat !== 'en veille' && a.etat !== 'à l\'arrêt';
+    return `<div class="agent"><span class="dot ${busy ? 'busy' : ''}"></span><div><b>${n}</b> <span class="mut">· ${esc(names[n])}</span><small>${esc(a.derniere_action || 'pas encore actif')}${a.ts ? ' · ' + dt(a.ts) : ''}</small></div></div>`; }).join('');
+
+  drawChart();
+  const pos = D.positions;
+  $('#posmini').innerHTML = pos.length ? `<table><tbody>${pos.map(p => `<tr><td><span class="tick">${p.socle ? 'S&amp;P 500' : esc(p.ticker)}<span>${esc(p.secteur)}</span></span></td><td class="num">${eur(p.valeur)}</td><td class="num ${cls(p.pnl)}">${sgn(p.pnl)}<br><small>${pct(p.pnl_pct)}</small></td></tr>`).join('')}</tbody></table>` : '<p class="mut">Aucune position : tout est en liquidités.</p>';
+  $('#postab').innerHTML = '<thead><tr><th>Action</th><th>Valeur</th><th>Résultat</th><th>Achat</th><th>Cours</th><th>Stop</th><th>Vente prévue</th><th>Pourquoi</th></tr></thead><tbody>' +
+    pos.map(p => `<tr><td data-l="Action"><a href="#" data-tv="${esc(p.ticker)}" class="tick">${p.socle ? 'S&amp;P 500' : esc(p.ticker)}<span>${esc(p.secteur)}</span></a></td><td data-l="Valeur" class="num">${eur(p.valeur)}</td><td data-l="Résultat" class="num ${cls(p.pnl)}">${sgn(p.pnl)} (${pct(p.pnl_pct)})</td><td data-l="Achat" class="num">${usd(p.achat)}</td><td data-l="Cours" class="num">${usd(p.cours)}</td><td data-l="Stop" class="num">${p.socle ? '–' : usd(p.stop)}</td><td data-l="Vente prévue">${p.socle ? 'gardé' : 'dans ' + Math.max(p.seances_restantes, 0) + ' séances'}</td><td data-l="Pourquoi" style="max-width:340px">${esc(p.these)}</td></tr>`).join('') + '</tbody>';
+  const tvs = [...pos.map(p => p.ticker), 'SPY'].filter((x, i, a) => a.indexOf(x) === i);
+  $('#tvsel').innerHTML = tvs.map(x => `<button class="btn" data-tv="${esc(x)}">${x === 'SPY' ? 'S&amp;P 500' : esc(x)}</button>`).join('');
+
+  const A = D.analyses;
+  const decHtml = a => `<div class="dec"><div class="h"><span>${dt(a.ts)}</span>${a.reactif ? '<span class="tag no">⚡ nouvelle importante</span>' : ''}${a.cout != null ? `<span>coût ${usd(a.cout)}</span>` : ''}</div><p><b>${esc(a.resume)}</b></p><div class="mut" style="font-size:13px">${esc(a.regime)}</div>${a.decisions.length ? `<div class="dlist">${a.decisions.map(d => `<div><span class="tag ${d.action === 'BUY' ? 'buy' : 'sell'}">${d.action === 'BUY' ? 'Achat' : 'Vente'} ${esc(d.ticker)}</span> <span class="mut">conviction ${esc(d.conviction)}</span> · <span class="${String(d.verdict || '').startsWith('ok') ? 'pos' : 'mut'}">${esc(d.verdict || '')}</span><br>${esc(d.these)}</div>`).join('')}</div>` : '<div class="mut" style="margin-top:6px">Aucune décision : l\'IA garde le portefeuille tel quel.</div>'}</div>`;
+  $('#lastdec').innerHTML = A.length ? decHtml(A[0]) : '<p class="mut">Pas encore d\'analyse.</p>';
+  $('#declist').innerHTML = A.map(decHtml).join('') || '<p class="mut">Pas encore d\'analyse.</p>';
+  $('#carnet').innerHTML = D.carnet.slice().reverse().map(n => `<div>${esc(n)}</div>`).join('');
+
+  const nh = n => { const ar = {hausse:'⬆', baisse:'⬇'}[n.direction] || '•';
+    return `<div class="n ${n.impact === 'fort' ? 'fort' : ''}"><div class="t">${ar} ${esc(n.title_fr || n.title)}</div><div class="m">${dt(n.ts)} · ${esc(n.source)}${n.impact ? ' · impact ' + esc(n.impact) : ''}${n.tickers ? ' · ' + esc(n.tickers) : ''}${/^https:\/\//.test(n.url || '') ? ` · <a href="${esc(n.url)}" target="_blank" rel="noopener">source</a>` : ''}</div>${n.comment ? `<div class="c">${esc(n.comment)}</div>` : ''}</div>`; };
+  const strong = D.actualites.filter(n => n.impact === 'fort' || n.impact === 'moyen');
+  $('#newsmini').innerHTML = (strong.length ? strong : D.actualites).slice(0, 6).map(nh).join('') || '<p class="mut">Pas encore d\'actualités.</p>';
+  $('#newsall').innerHTML = D.actualites.map(nh).join('');
+
+  $('#rsel').innerHTML = D.rapports.map((r, i) => `<button class="btn" data-rep="${i}">${esc(r.jour.split('-').reverse().join('/'))}</button>`).join('') || '<p class="mut">Le premier compte rendu arrive après la clôture de ce soir.</p>';
+  showReport(0);
+
+  const st = D.stats;
+  $('#stats').innerHTML = [['Trades clôturés', st.trades], ['Taux de réussite', st.taux_reussite_pct == null ? '–' : st.taux_reussite_pct + ' %'], ['Résultat des trades', `<span class="${cls(st.pnl_total_eur)}">${sgn(st.pnl_total_eur)}</span>`], ['Frais et taxes', eur(st.frais_total_eur)], ['Coût total de l\'IA', usd(st.cout_api_total_usd)], ['Pire recul', pct(-st.drawdown_max_pct)]]
+    .map(([a, v]) => `<div class="card kpi"><h3>${a}</h3><div class="v num">${v}</div></div>`).join('');
+  $('#ordtab').innerHTML = '<thead><tr><th>Date</th><th>Ordre</th><th>Action</th><th>Montant</th><th>Prix</th><th>Frais + taxe</th><th>Raison</th></tr></thead><tbody>' + D.ordres.map(o => `<tr><td data-l="Date">${dt(o.ts)}</td><td data-l="Ordre"><span class="tag ${o.side === 'BUY' ? 'buy' : 'sell'}">${o.side === 'BUY' ? 'Achat' : 'Vente'}</span></td><td data-l="Action"><b>${o.ticker === 'SPY' ? 'S&amp;P 500' : esc(o.ticker)}</b></td><td data-l="Montant" class="num">${eur(o.value_eur)}</td><td data-l="Prix" class="num">${usd(o.price_usd)}</td><td data-l="Frais + taxe" class="num">${eur((o.fees_eur || 0) + (o.tob_eur || 0))}</td><td data-l="Raison">${esc(o.note)}</td></tr>`).join('') + '</tbody>';
+  $('#trtab').innerHTML = '<thead><tr><th>Action</th><th>Ouvert</th><th>Fermé</th><th>Résultat</th><th>Raison</th></tr></thead><tbody>' + (D.trades.map(t => `<tr><td data-l="Action"><b>${esc(t.ticker)}</b></td><td data-l="Ouvert">${dt(t.opened_at)}</td><td data-l="Fermé">${dt(t.closed_at)}</td><td data-l="Résultat" class="num ${cls(t.pnl_eur)}">${sgn(t.pnl_eur)}</td><td data-l="Raison">${esc(t.reason_exit)}</td></tr>`).join('') || '<tr><td colspan="5" class="mut">Aucun trade clôturé.</td></tr>') + '</tbody>';
+  $('#logs').innerHTML = D.journal.map(l => `<div class="${esc(l.level)}"><span class="mut">${dt(l.ts)} · ${esc(l.agent)}</span><br>${esc(l.msg)}</div>`).join('');
+
+  const R = D.reglages, lab = {modele:'Modèle IA', effort:'Effort de réflexion', budget_api_jour_usd:'Budget IA par jour ($)', intervalle_minutes:'Analyse toutes les (min)', intervalle_plein_minutes:'Portefeuille plein : toutes les (min)', sim_positions_max:'Positions tradées par l\'IA', sim_part_sp500_pct:'Part sur le S&P 500 (%)', sim_filtre_marche:'Filtre de marché', sim_stop_atr:'Stop large (en ATR)', sim_duree_max_jours_bourse:'Revente après (séances)', sim_conviction_minimum:'Conviction minimum', frais_par_ordre_eur:'Frais par ordre (€)', tob_pct:'Taxe TOB (%)', analyses_reactives_max_jour:'Analyses réactives max/jour', capital_initial_eur:'Capital de départ (€)'};
+  $('#sets').innerHTML = Object.keys(lab).map(x => `<div class="set"><small>${lab[x]}</small><b>${esc(R[x] === true ? 'activé' : R[x] === false ? 'désactivé' : R[x])}</b></div>`).join('');
+}
+
+function showReport(i) {
+  const r = D.rapports[i]; if (!r) { $('#report').innerHTML = ''; return; }
+  document.querySelectorAll('#rsel .btn').forEach((b, j) => b.classList.toggle('pri', j === i));
+  const html = window.marked ? marked.parse(r.texte) : esc(r.texte);
+  $('#report').innerHTML = window.DOMPurify ? DOMPurify.sanitize(html, {FORBID_TAGS:['style', 'form', 'input'], FORBID_ATTR:['style']}) : esc(r.texte);
+}
+
+function drawChart() {
+  if (!window.Chart) return;
+  const pts = D.courbe, start = D.compte.depart;
+  const spy = D.courbe_sp500.map(([t, p]) => [t, start * (1 + p / 100)]);
+  const lab = pts.map(p => dt(p[0]));
+  const spyMap = spy.length ? pts.map(([t]) => { let best = null; for (const s of spy) { if (s[0] <= t) best = s[1]; else break; } return best; }) : [];
+  const up = pts.length && pts[pts.length - 1][1] >= start;
+  const ds = [{label:'Ton portefeuille', data:pts.map(p => p[1]), borderColor:up ? '#34d399' : '#f87171', backgroundColor:up ? 'rgba(52,211,153,.12)' : 'rgba(248,113,113,.12)', fill:true, tension:0, pointRadius:0, borderWidth:2.5},
+              {label:'S&P 500', data:spyMap, borderColor:'#8a9bb8', borderDash:[5, 4], pointRadius:0, borderWidth:1.5, fill:false, spanGaps:true},
+              {label:'Départ', data:pts.map(() => start), borderColor:'#22304d', borderDash:[2, 3], pointRadius:0, borderWidth:1, fill:false}];
+  if (chart) { chart.data.labels = lab; chart.data.datasets = ds; chart.update('none'); return; }
+  chart = new Chart($('#eq'), {type:'line', data:{labels:lab, datasets:ds}, options:{responsive:true, maintainAspectRatio:false, animation:false, interaction:{mode:'index', intersect:false},
+    plugins:{legend:{labels:{color:'#8a9bb8', boxWidth:14, filter:i => i.text !== 'Départ'}}, tooltip:{callbacks:{label:c => c.dataset.label + ' : ' + eur(c.parsed.y)}}},
+    scales:{x:{ticks:{color:'#8a9bb8', maxTicksLimit:6, maxRotation:0}, grid:{display:false}}, y:{ticks:{color:'#8a9bb8', callback:v => v + ' €'}, grid:{color:'rgba(34,48,77,.6)'}}}}});
+}
+
+function showTV(t) {
+  tvTicker = t;
+  $('#tvt').textContent = 'Graphique ' + (t === 'SPY' ? 'S&P 500 (SPY)' : t) + ' (TradingView)';
+  document.querySelectorAll('#tvsel .btn').forEach(b => b.classList.toggle('pri', b.dataset.tv === t));
+  const box = $('#tv'); box.innerHTML = '';
+  const w = document.createElement('div'); w.className = 'tradingview-widget-container'; w.style.height = '100%';
+  const s = document.createElement('script'); s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'; s.async = true;
+  s.textContent = JSON.stringify({symbol:t, interval:'D', timezone:'Europe/Brussels', theme:'dark', style:'1', locale:'fr', autosize:true, hide_side_toolbar:true, allow_symbol_change:false, backgroundColor:'#0f1626', studies:['STD;SMA']});
+  w.appendChild(s); box.appendChild(w);
+}
+
+document.addEventListener('click', e => {
+  const tv = e.target.closest('[data-tv]'); if (tv) { e.preventDefault(); if (!$('[data-v=pos]').classList.contains('hide')) showTV(tv.dataset.tv); else { document.querySelector('#tabs [data-t=pos]').click(); showTV(tv.dataset.tv); } }
+  const rp = e.target.closest('[data-rep]'); if (rp) showReport(+rp.dataset.rep);
+});
+
+async function openApp(pw, remember) {
+  D = await load(pw);
+  if (remember) try { localStorage.setItem(KEY, pw); } catch (e) {}
+  $('#lock').classList.add('hide'); $('#app').classList.remove('hide');
+  render();
+  let tab = null; try { tab = localStorage.getItem('tti-tab'); } catch (e) {}
+  if (tab && tab !== 'ov') document.querySelector(`#tabs [data-t="${tab}"]`)?.click();
+  setInterval(async () => { try { D = await load(pw); render(); } catch (e) {} }, 120000);
+}
+
+$('#lf').addEventListener('submit', async e => {
+  e.preventDefault(); $('#lerr').textContent = 'Déchiffrement…';
+  try { await openApp($('#pw').value, $('#rem').checked); $('#lerr').textContent = ''; }
+  catch (err) { $('#lerr').textContent = err.name === 'OperationError' ? 'Mot de passe incorrect.' : err.message; }
+});
+$('#logout').addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); });
+tabs();
+let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+if (saved) openApp(saved, true).catch(() => { $('#lock').classList.remove('hide'); });
+}
+</script>
+</body>
+</html>
